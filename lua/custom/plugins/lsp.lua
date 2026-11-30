@@ -9,7 +9,7 @@ return {
   },
   {
     "neovim/nvim-lspconfig",
-    ft = { "lua", "ruby", "eruby", "c", "cpp", "objc", "objcpp", "zig", "rust", "python", "sh" },
+    ft = { "lua", "ruby", "eruby", "c", "cpp", "objc", "objcpp", "zig", "rust", "python", "sh", "toml" },
     deps = { "conform.nvim", "mason.nvim", "mason-lspconfig.nvim", "blink.cmp", "fidget.nvim" },
     config = function()
       require("custom.lsp.servers").setup()

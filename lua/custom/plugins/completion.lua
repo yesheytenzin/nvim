@@ -16,22 +16,10 @@ return {
           ["<C-u>"] = { "scroll_documentation_up", "fallback" },
         },
         completion = {
-          menu = {
-            border = "single",
-            scrollbar = false,
-            direction_priority = { "s", "n" },
-            draw = {
-              columns = { { "label", "label_description", gap = 1 }, { "kind_icon", "kind" } },
-              treesitter = { "lsp" },
-            },
-          },
           list = {
             selection = { preselect = false, auto_insert = false },
             max_items = 30,
           },
-          -- Local DSL docs are cheap; LSP docs arrive async. Small delay
-          -- keeps `belongs_to` discoverable without per-keystroke lag.
-          documentation = { auto_show = true, auto_show_delay_ms = 250, window = { border = "single", scrollbar = false } },
           trigger = { show_on_keyword = true, show_on_trigger_character = true },
         },
         fuzzy = { implementation = "prefer_rust_with_warning" },
@@ -75,9 +63,6 @@ return {
         },
         cmdline = {
           keymap = { preset = "cmdline" },
-          -- NOTE: cmdline.completion.menu only supports auto_show + draw;
-          -- border is inherited from top-level completion.menu.border.
-          completion = { menu = { auto_show = true } },
         },
       })
     end,

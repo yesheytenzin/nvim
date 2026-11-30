@@ -20,6 +20,8 @@ return {
           c = { "clang_format" },
           cpp = { "clang_format" },
           lua = { "stylua" },
+          rust = { "rustfmt" },
+          toml = { "taplo" },
           sh = { "shfmt" },
         },
         formatters = { rubocop = { timeout_ms = 5000 } },

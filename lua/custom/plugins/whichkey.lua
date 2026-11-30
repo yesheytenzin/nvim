@@ -13,7 +13,6 @@ return {
     },
     config = function()
       require("which-key").setup({
-        preset = "modern",
         delay = 200,
         spec = {
           { "<leader>f", group = "find / file" },
@@ -29,7 +28,6 @@ return {
           { "<leader>w", group = "window" },
           { "<leader>b", group = "buffer" },
           { "<leader><tab>", group = "tabs" },
-          { "<leader>z", group = "zen" },
         },
       })
     end,

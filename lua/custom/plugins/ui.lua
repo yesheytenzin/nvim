@@ -9,54 +9,9 @@ return {
       })
       require("mini.surround").setup()
 
-      local indentscope = require("mini.indentscope")
-      indentscope.setup({
-        symbol = "│",
-        options = { try_as_border = true },
-        draw = { delay = 50, animation = indentscope.gen_animation.none() },
-        mappings = { object_scope = "", object_scope_with_border = "", goto_top = "[i", goto_bottom = "]i" },
-      })
-      vim.api.nvim_create_autocmd({ "FileType", "TermOpen" }, {
-        group = vim.api.nvim_create_augroup("ConfigIndentscope", { clear = true }),
-        callback = function(e)
-          local ft = vim.bo[e.buf].filetype
-          if vim.bo[e.buf].buftype ~= "" or ft == "help" or ft == "netrw" or ft == "fugitive" then
-            vim.b[e.buf].miniindentscope_disable = true
-          end
-        end,
-      })
-
-      require("mini.cursorword").setup({ delay = 100 })
-      require("mini.tabline").setup({ tabpage_section = "right" })
-
       local icons = require("mini.icons")
       icons.setup()
       icons.mock_nvim_web_devicons()
-
-      local statusline = require("mini.statusline")
-      statusline.setup({ use_icons = vim.g.have_nerd_font })
-      local function apply_still_statusline()
-        local theme_name = vim.fn.expand("~/.local/state/omarchy/current/theme.name")
-        if vim.g.colors_name ~= "aether" or vim.fn.filereadable(theme_name) ~= 1
-          or vim.fn.readfile(theme_name)[1] ~= "still" then
-          return
-        end
-        local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
-        local bar = vim.api.nvim_get_hl(0, { name = "StatusLine", link = false })
-        local info = vim.api.nvim_get_hl(0, { name = "MiniStatuslineDevinfo", link = false })
-        vim.api.nvim_set_hl(0, "MiniStatuslineFilename", { fg = normal.fg, bg = bar.bg })
-        for _, name in ipairs({ "MiniStatuslineDevinfo", "MiniStatuslineFileinfo", "MiniStatuslineInactive" }) do
-          vim.api.nvim_set_hl(0, name, { fg = info.fg, bg = bar.bg })
-        end
-      end
-      vim.api.nvim_create_autocmd("ColorScheme", {
-        group = vim.api.nvim_create_augroup("StillStatusline", { clear = true }),
-        callback = apply_still_statusline,
-      })
-      apply_still_statusline()
-      statusline.section_location = function()
-        return "%2l:%-2v"
-      end
     end,
   },
 
@@ -74,13 +29,6 @@ return {
     config = function()
       local gitsigns = require("gitsigns")
       gitsigns.setup({
-        signs = {
-          add = { text = "+" },
-          change = { text = "~" },
-          delete = { text = "_" },
-          topdelete = { text = "‾" },
-          changedelete = { text = "~" },
-        },
         on_attach = function(bufnr)
           local map = function(mode, lhs, rhs, desc)
             vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc })

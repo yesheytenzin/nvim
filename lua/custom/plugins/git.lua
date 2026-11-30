@@ -23,15 +23,6 @@ return {
     config = function()
       local group = vim.api.nvim_create_augroup("ThePrimeagen_Fugitive", {})
 
-      vim.api.nvim_create_autocmd("FileType", {
-        group = group,
-        pattern = "fugitive",
-        callback = function()
-          vim.cmd.wincmd("J")
-          vim.api.nvim_win_set_height(0, 15)
-        end,
-      })
-
       local function apply_diffget_maps(bufnr)
         local opts = { buffer = bufnr, silent = true }
         vim.keymap.set(

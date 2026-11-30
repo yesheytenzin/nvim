@@ -12,9 +12,31 @@ local function conditional_breakpoint()
   end)
 end
 
+local function rust_program()
+  local root = vim.fs.root(0, { "Cargo.toml" }) or vim.fn.getcwd()
+  local name = vim.fs.basename(root)
+  local toml = vim.fs.joinpath(root, "Cargo.toml")
+  if vim.fn.filereadable(toml) == 1 then
+    for _, line in ipairs(vim.fn.readfile(toml)) do
+      local found = line:match('^%s*name%s*=%s*"([^"]+)"')
+      if found then
+        name = found
+        break
+      end
+    end
+  end
+  return vim.fs.joinpath(root, "target", "debug", name)
+end
+
 local function start_or_continue()
   local dap = require("dap")
-  if dap.session() or vim.bo.filetype ~= "ruby" then
+  if dap.session() then
+    return dap.continue()
+  end
+  if vim.bo.filetype == "rust" then
+    return dap.run(dap.configurations.rust[1])
+  end
+  if vim.bo.filetype ~= "ruby" then
     return dap.continue()
   end
   local wanted = vim.fn.expand("%:t"):match("_spec%.rb$") and "run rspec current file" or "debug current file"
@@ -47,6 +69,32 @@ return {
     config = function()
       local dap, dapui = require("dap"), require("dapui")
       require("dap-ruby").setup()
+      dap.adapters.codelldb = {
+        type = "server",
+        port = "${port}",
+        executable = {
+          command = vim.fs.joinpath(
+            vim.fn.stdpath("data"),
+            "mason",
+            "packages",
+            "codelldb",
+            "extension",
+            "adapter",
+            "codelldb"
+          ),
+          args = { "--port", "${port}" },
+        },
+      }
+      dap.configurations.rust = {
+        {
+          name = "Launch",
+          type = "codelldb",
+          request = "launch",
+          program = rust_program,
+          cwd = "${workspaceFolder}",
+          stopOnEntry = false,
+        },
+      }
       dapui.setup()
       dap.listeners.after.event_initialized.dapui = dapui.open
       dap.listeners.before.event_terminated.dapui = dapui.close
@@ -62,9 +110,6 @@ return {
           session:request("continue", { threadId = body.threadId })
         end
       end
-      vim.fn.sign_define("DapBreakpoint", { text = "●", texthl = "DiagnosticError" })
-      vim.fn.sign_define("DapBreakpointCondition", { text = "◆", texthl = "DiagnosticWarn" })
-      vim.fn.sign_define("DapStopped", { text = "▶", texthl = "DiagnosticOk", linehl = "Visual" })
     end,
   },
 }

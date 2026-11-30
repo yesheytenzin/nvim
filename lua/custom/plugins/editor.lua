@@ -17,23 +17,6 @@ return {
   },
 
   {
-    "nvim-treesitter/nvim-treesitter-context",
-    event = { "BufReadPost", "BufNewFile" },
-    keys = {
-      {
-        "<leader>uc",
-        function()
-          require("treesitter-context").toggle()
-        end,
-        desc = "Toggle sticky context header",
-      },
-    },
-    config = function()
-      require("treesitter-context").setup({ max_lines = 3, multiline_threshold = 1 })
-    end,
-  },
-
-  {
     "windwp/nvim-autopairs",
     event = { "InsertEnter" },
     config = function()
@@ -141,35 +124,5 @@ return {
       vim.keymap.set({ "x", "o" }, "af", select("@function.outer"), { desc = "Around function" })
       vim.keymap.set({ "x", "o" }, "if", select("@function.inner"), { desc = "Inside function" })
     end,
-  },
-
-  {
-    "folke/zen-mode.nvim",
-    cmd = "ZenMode",
-    keys = {
-      {
-        "<leader>zz",
-        function()
-          require("zen-mode").setup({ window = { width = 90, options = {} } })
-          require("zen-mode").toggle()
-          vim.wo.wrap = false
-          vim.wo.number = true
-          vim.wo.relativenumber = true
-        end,
-        desc = "Zen mode 90col",
-      },
-      {
-        "<leader>zZ",
-        function()
-          require("zen-mode").setup({ window = { width = 80, options = {} } })
-          require("zen-mode").toggle()
-          vim.wo.wrap = false
-          vim.wo.number = false
-          vim.wo.relativenumber = false
-          vim.opt.colorcolumn = "0"
-        end,
-        desc = "Zen mode 80col (minimal)",
-      },
-    },
   },
 }

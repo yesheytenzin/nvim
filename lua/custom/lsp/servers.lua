@@ -36,9 +36,18 @@ function M.setup()
       },
     },
   })
-  vim.lsp.config("rust_analyzer", { capabilities = capabilities })
+  vim.lsp.config("rust_analyzer", {
+    capabilities = capabilities,
+    settings = {
+      ["rust-analyzer"] = {
+        cargo = { allFeatures = true },
+        check = { command = "clippy" },
+      },
+    },
+  })
   vim.lsp.config("pyright", { capabilities = capabilities })
   vim.lsp.config("bashls", { capabilities = capabilities })
+  vim.lsp.config("taplo", { capabilities = capabilities })
 
   local manual_zls = vim.fs.joinpath(vim.fn.stdpath("data"), "zls", "bin", "zls")
   local zls_cmd = vim.fn.executable(manual_zls) == 1 and { manual_zls }
@@ -48,7 +57,7 @@ function M.setup()
     vim.lsp.config("zls", { capabilities = capabilities, cmd = zls_cmd })
   end
 
-  for _, name in ipairs({ "lua_ls", "clangd", "ruby_lsp", "rust_analyzer", "pyright", "bashls" }) do
+  for _, name in ipairs({ "lua_ls", "clangd", "ruby_lsp", "rust_analyzer", "pyright", "bashls", "taplo" }) do
     vim.lsp.enable(name)
   end
   if zls_cmd then
@@ -60,14 +69,6 @@ function M.setup()
     signs = true,
     underline = true,
     severity_sort = true,
-    float = {
-      focusable = false,
-      style = "minimal",
-      border = "single",
-      source = "always",
-      header = "",
-      prefix = "",
-    },
   })
   -- Incremental sync keeps the server fresh; no fake didOpen loop needed.
 end
